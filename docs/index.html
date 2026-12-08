@@ -33,6 +33,14 @@ a.big:hover { filter: brightness(1.1); }
 .small a.close { color: var(--muted); }
 .note { color: var(--muted); font-size: .76rem; margin-top: 8px; line-height: 1.6; }
 .web a { font-size: .85rem; margin-right: 14px; }
+/* 対戦以外（アコーディオン・本人の依頼 2026-12-08） */
+details.acc { margin-top: 14px; }
+details.acc summary { cursor: pointer; display: inline-block; font-size: .85rem; font-weight: 600; color: var(--text);
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 8px; padding: 6px 14px; list-style: none; }
+details.acc summary::-webkit-details-marker { display: none; }
+details.acc summary::before { content: "▶ "; font-size: .7rem; color: var(--muted); }
+details.acc[open] summary::before { content: "▼ "; }
+details.acc summary:hover { border-color: var(--accent); }
 
 /* タブ */
 nav.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
@@ -100,11 +108,14 @@ footer { color: var(--muted); font-size: .75rem; margin-top: 18px; line-height: 
     <a href="pokelog://open/pokelink" title="窓の名前は Champions OBS Assist">ポケ戦リンク（Champions OBS Assist）</a>
   </div>
   <p class="note">このPCでだけ動きます（pokelog:// を登録済みのPC）。初回はブラウザが「開きますか？」と聞くので、「常に許可」にチェックを入れて開いてください。開いているものは開き直しません。</p>
-  <h2 style="margin-top:14px">Webのポケモンツール</h2>
-  <div class="web">
-    <a href="https://al00000000.github.io/easy-hayaoshi-quiz/pokemon/" target="_blank" rel="noopener">早押しクイズ ポケモン版</a>
-    <a href="https://al00000000.github.io/poke-wordle-battle/" target="_blank" rel="noopener">ポケモン5文字ワードル対戦</a>
-  </div>
+  <details class="acc">
+    <summary>対戦以外</summary>
+    <h2 style="margin-top:8px">Webのポケモンツール</h2>
+    <div class="web">
+      <a href="https://al00000000.github.io/easy-hayaoshi-quiz/pokemon/" target="_blank" rel="noopener">早押しクイズ ポケモン版</a>
+      <a href="https://al00000000.github.io/poke-wordle-battle/" target="_blank" rel="noopener">ポケモン5文字ワードル対戦</a>
+    </div>
+  </details>
 </section>
 
 <nav class="tabs"><button class="on" data-tab="rise">順位の伸び</button></nav>
