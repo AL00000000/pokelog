@@ -24,7 +24,7 @@ HERE = Path(__file__).resolve().parent
 PS1 = HERE / "pokelog_open.ps1"
 NAMES = {"all", "voice", "pani", "usage", "overlay", "pokelink", "builder", "damecalc", "sets"}
 LABEL = {"all": "ポケモンツールを全部", "voice": "音声ダメージ計算", "pani": "ぱにぱにツール", "usage": "使用率取得",
-         "overlay": "相手の採用率", "pokelink": "ポケ戦リンク", "builder": "構築ツール", "damecalc": "ダメ計（対戦外）",
+         "overlay": "使用率取得", "pokelink": "ポケ戦リンク", "builder": "構築ツール", "damecalc": "ダメ計（対戦外）",
          "sets": "型管理"}
 
 PAGE = """<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>{title}</title>

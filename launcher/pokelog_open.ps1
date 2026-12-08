@@ -3,8 +3,8 @@
 #   pokelog://open/all       全部（pokechan-calc\wake\open_pokemon_tools.ps1 をそのまま）
 #   pokelog://open/voice     音声ダメージ計算
 #   pokelog://open/pani      ぱにぱにツール
-#   pokelog://open/usage     使用率取得
-#   pokelog://open/overlay   相手の採用率
+#   pokelog://open/usage     使用率取得（= overlay。旧「使用率取得」アプリは2026-12-08に削除し、名前を overlay へ移した）
+#   pokelog://open/overlay   使用率取得（旧名「相手の採用率」）
 #   pokelog://open/pokelink  ポケ戦リンク
 #   pokelog://open/builder   構築ツール（poke-builder。全部には含まない）
 #   pokelog://open/damecalc  ダメージ計算・対戦外（poke-damecalc。全部には含まない）
