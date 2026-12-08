@@ -94,25 +94,25 @@ footer { color: var(--muted); font-size: .75rem; margin-top: 18px; line-height: 
 <section class="tools">
   <h2>PCのポケモンツール</h2>
   <div class="row">
-    <a class="big" href="pokelog://open/all">ポケモンツールを全部開く</a>
+    <a class="big launch" href="http://127.0.0.1:8852/open/all">ポケモンツールを全部開く</a>
   </div>
   <div class="row small">
-    <a href="pokelog://open/voice">音声ダメージ計算</a>
-    <a href="pokelog://open/pani">ぱにぱにツール</a>
-    <a href="pokelog://open/usage">使用率取得</a>
-    <a href="pokelog://open/overlay">相手の採用率</a>
-    <a href="pokelog://open/builder">構築ツール</a>
-    <a href="pokelog://open/damecalc">ダメ計（対戦外）</a>
-    <a href="pokelog://open/sets">型管理</a>
-    <a class="close" href="pokelog://close/all">全部閉じる</a>
+    <a href="http://127.0.0.1:8852/open/voice" class="launch">音声ダメージ計算</a>
+    <a href="http://127.0.0.1:8852/open/pani" class="launch">ぱにぱにツール</a>
+    <a href="http://127.0.0.1:8852/open/usage" class="launch">使用率取得</a>
+    <a href="http://127.0.0.1:8852/open/overlay" class="launch">相手の採用率</a>
+    <a href="http://127.0.0.1:8852/open/builder" class="launch">構築ツール</a>
+    <a href="http://127.0.0.1:8852/open/damecalc" class="launch">ダメ計（対戦外）</a>
+    <a href="http://127.0.0.1:8852/open/sets" class="launch">型管理</a>
+    <a class="close launch" href="http://127.0.0.1:8852/close/all">全部閉じる</a>
   </div>
   <details class="acc">
     <summary>未完</summary>
     <div class="row small">
-      <a href="pokelog://open/pokelink" title="窓の名前は Champions OBS Assist">ポケ戦リンク（Champions OBS Assist）</a>
+      <a href="http://127.0.0.1:8852/open/pokelink" class="launch" title="窓の名前は Champions OBS Assist">ポケ戦リンク（Champions OBS Assist）</a>
     </div>
   </details>
-  <p class="note">このPCでだけ動きます（pokelog:// を登録済みのPC）。初回はブラウザが「開きますか？」と聞くので、「常に許可」にチェックを入れて開いてください。開いているものは開き直しません。</p>
+  <p class="note">このPCでだけ動きます（PCに常駐している受け口 127.0.0.1:8852 ＝タスク PokeToolLauncher が開く）。押すと小さな窓が一瞬出て、自動で閉じます。「接続できません」と出たら受け口が止まっています。</p>
   <details class="acc">
     <summary>対戦以外</summary>
     <h2 style="margin-top:8px">Webのポケモンツール</h2>
@@ -229,6 +229,13 @@ document.getElementById("maxRank").addEventListener("change", e => { maxRank = +
 
 fetch("data/ranks.json?_=" + Date.now()).then(r => r.json()).then(d => { DB = d; render(); })
   .catch(e => { document.getElementById("grid").textContent = "データを読めませんでした: " + e; });
+</script>
+<script>
+// PCのツールを開く（2026-12-08：pokelog:// が Chrome から動かなかったので、PCの受け口を小さな窓で開く形に）
+document.querySelectorAll("a.launch").forEach(a => a.addEventListener("click", e => {
+  e.preventDefault();
+  window.open(a.href, "poketool", "width=380,height=170,left=" + (screen.availWidth - 420) + ",top=60");
+}));
 </script>
 </body>
 </html>
