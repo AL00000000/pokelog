@@ -8,12 +8,13 @@
 #   pokelog://open/pokelink  ポケ戦リンク
 #   pokelog://open/builder   構築ツール（poke-builder。全部には含まない）
 #   pokelog://open/damecalc  ダメージ計算・対戦外（poke-damecalc。全部には含まない）
+#   pokelog://open/sets      型管理（poke-builder の /sets。全部には含まない）
 #   pokelog://close/all      全部閉じる
 param([string]$Url = "")
 
 $log = Join-Path $PSScriptRoot "launcher.log"
 $wake = "C:\Users\yt\pokechan-calc\wake"
-$tools = @("voice", "pani", "usage", "overlay", "pokelink", "builder", "damecalc")
+$tools = @("voice", "pani", "usage", "overlay", "pokelink", "builder", "damecalc", "sets")
 
 $m = [regex]::Match($Url, '^pokelog:/*(open|close)/([a-z]+)/?$')
 if (-not $m.Success) {
