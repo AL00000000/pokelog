@@ -41,6 +41,9 @@ details.acc summary::-webkit-details-marker { display: none; }
 details.acc summary::before { content: "▶ "; font-size: .7rem; color: var(--muted); }
 details.acc[open] summary::before { content: "▼ "; }
 details.acc summary:hover { border-color: var(--accent); }
+details.acc.rise { margin: 0 0 14px; }
+details.acc.rise summary { font-size: .95rem; padding: 9px 18px; }
+details.acc.rise[open] summary { margin-bottom: 10px; }
 
 /* タブ */
 nav.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
@@ -118,6 +121,8 @@ footer { color: var(--muted); font-size: .75rem; margin-top: 18px; line-height: 
   </details>
 </section>
 
+<details class="acc rise" id="riseAcc">
+  <summary>ランキング上昇率ツール</summary>
 <nav class="tabs"><button class="on" data-tab="rise">順位の伸び</button></nav>
 
 <section id="tab-rise">
@@ -139,6 +144,7 @@ footer { color: var(--muted); font-size: .75rem; margin-top: 18px; line-height: 
     データ: <a href="https://champs.pokedb.tokyo/pokemon/list" target="_blank" rel="noopener">ポケモンバトルデータベース チャンピオンズ</a> の使用率ランキングを毎日記録（日付はサイトの更新日）。
   </footer>
 </section>
+</details>
 </div>
 
 <script>
