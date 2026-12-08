@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポケログ | ポケモンの使用率・ツールまとめ</title>
+<style>
+:root {
+  --bg: #0a0f1c; --panel: #101830; --panel2: #0d1426; --border: #1e2a48;
+  --text: #dbe4f5; --muted: #7787a5; --accent: #f2c94c; --up: #ff5b6a; --down: #4da3ff; --new: #7ee08a;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; }
+body { background: var(--bg); color: var(--text); min-height: 100vh;
+  font-family: "Segoe UI", "Hiragino Sans", "Yu Gothic UI", "Meiryo", sans-serif; }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 24px 16px 64px; }
+header.site { display: flex; flex-wrap: wrap; align-items: baseline; gap: 12px 20px; padding: 8px 4px 18px; }
+header.site h1 { font-size: 1.45rem; font-weight: 700; letter-spacing: .02em; }
+header.site h1 .dot { color: var(--accent); }
+header.site .sub { color: var(--muted); font-size: .85rem; }
+a { color: var(--accent); }
+
+/* PCツール */
+.tools { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; margin-bottom: 14px; }
+.tools .row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+.tools h2 { font-size: .85rem; color: var(--muted); font-weight: 600; margin-bottom: 10px; }
+a.big { display: inline-block; text-decoration: none; font-weight: 700; font-size: 1rem; letter-spacing: .02em;
+  color: #1a1400; background: linear-gradient(135deg, #e0a91f, #f2c94c); border-radius: 10px; padding: 12px 26px; }
+a.big:hover { filter: brightness(1.1); }
+.small { margin-top: 10px; }
+.small a { display: inline-block; text-decoration: none; font-size: .78rem; color: var(--text);
+  background: var(--panel2); border: 1px solid var(--border); border-radius: 7px; padding: 4px 10px; }
+.small a:hover { border-color: var(--accent); color: var(--accent); }
+.small a.close { color: var(--muted); }
+.note { color: var(--muted); font-size: .76rem; margin-top: 8px; line-height: 1.6; }
+.web a { font-size: .85rem; margin-right: 14px; }
+
+/* タブ */
+nav.tabs { display: flex; gap: 6px; flex-wrap: wrap; margin: 4px 0 10px; }
+nav.tabs button { background: var(--panel2); color: var(--muted); border: 1px solid var(--border);
+  border-radius: 8px; padding: 8px 16px; font-size: .9rem; cursor: pointer; }
+nav.tabs button.on { color: var(--accent); border-color: var(--accent); }
+.toolbar { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; background: var(--panel);
+  border: 1px solid var(--border); border-radius: 12px; padding: 12px 16px; margin-bottom: 10px; }
+.toolbar label { color: var(--muted); font-size: .82rem; margin-right: 6px; }
+.toolbar select { background: var(--panel2); color: var(--text); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 10px; font-size: .9rem; }
+.seg button { background: var(--panel2); color: var(--muted); border: 1px solid var(--border); padding: 7px 14px;
+  font-size: .88rem; cursor: pointer; }
+.seg button:first-child { border-radius: 8px 0 0 8px; }
+.seg button:last-child { border-radius: 0 8px 8px 0; border-left: none; }
+.seg button.on { color: var(--accent); border-color: var(--accent); }
+.stat { color: var(--muted); font-size: .8rem; }
+
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 900px) { .grid { grid-template-columns: 1fr; } }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: 12px; padding: 12px 12px 8px; min-width: 0; }
+.card h3 { font-size: 1rem; }
+.card .range { color: var(--muted); font-size: .78rem; margin: 2px 0 8px; }
+.card .warn { color: #ffb35c; font-size: .76rem; margin: -4px 0 8px; line-height: 1.5; }
+table { width: 100%; border-collapse: collapse; font-size: .86rem; }
+th { color: var(--muted); font-weight: 600; font-size: .74rem; text-align: right; padding: 4px 6px; border-bottom: 1px solid var(--border); }
+th.l, td.l { text-align: left; }
+td { padding: 5px 6px; border-bottom: 1px solid #16203a; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+td.l { white-space: normal; }
+td.l a { color: var(--text); text-decoration: none; }
+td.l a:hover { color: var(--accent); }
+td.n { color: var(--muted); }
+td.up { color: var(--up); font-weight: 700; }
+td.new { color: var(--new); font-size: .78rem; }
+.more { text-align: center; padding: 8px 0 2px; }
+.more button { background: none; border: none; color: var(--accent); cursor: pointer; font-size: .82rem; }
+.sec { color: var(--muted); font-size: .76rem; margin: 10px 0 4px; }
+footer { color: var(--muted); font-size: .75rem; margin-top: 18px; line-height: 1.7; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="site">
+  <h1>ポケログ<span class="dot">.</span></h1>
+  <span class="sub">ポケモンチャンピオンズの使用率の動きと、自作ツールのまとめ</span>
+</header>
+
+<section class="tools">
+  <h2>PCのポケモンツール</h2>
+  <div class="row">
+    <a class="big" href="pokelog://open/all">ポケモンツールを全部開く</a>
+  </div>
+  <div class="row small">
+    <a href="pokelog://open/voice">音声ダメージ計算</a>
+    <a href="pokelog://open/pani">ぱにぱにツール</a>
+    <a href="pokelog://open/usage">使用率取得</a>
+    <a href="pokelog://open/overlay">相手の採用率</a>
+    <a href="pokelog://open/pokelink">ポケ戦リンク</a>
+    <a class="close" href="pokelog://close/all">全部閉じる</a>
+  </div>
+  <p class="note">このPCでだけ動きます（pokelog:// を登録済みのPC）。初回はブラウザが「開きますか？」と聞くので、「常に許可」にチェックを入れて開いてください。開いているものは開き直しません。</p>
+  <h2 style="margin-top:14px">Webのポケモンツール</h2>
+  <div class="web">
+    <a href="https://al00000000.github.io/easy-hayaoshi-quiz/pokemon/" target="_blank" rel="noopener">早押しクイズ ポケモン版</a>
+    <a href="https://al00000000.github.io/poke-wordle-battle/" target="_blank" rel="noopener">ポケモン5文字ワードル対戦</a>
+  </div>
+</section>
+
+<nav class="tabs"><button class="on" data-tab="rise">順位の伸び</button></nav>
+
+<section id="tab-rise">
+  <div class="toolbar">
+    <div class="seg" id="ruleSeg"><button data-rule="0" class="on">シングル</button><button data-rule="1">ダブル</button></div>
+    <div><label>今の順位</label><select id="maxRank">
+      <option value="9999">全部</option><option value="30">30位以内</option><option value="50">50位以内</option>
+      <option value="100">100位以内</option><option value="150">150位以内</option></select></div>
+    <span class="stat" id="stat"></span>
+  </div>
+  <div class="grid" id="grid"></div>
+  <footer>
+    伸び = 起点の日の順位 − 最新の順位（上がった数）。上がったものだけを多い順に並べています。<br>
+    「圏外から」は起点の日にはランキングに載っていなかった（使われていなかった）ポケモン。<br>
+    同じシーズンの中だけで比べます（シーズンが変わると新しいポケモンが入って全体が押し下がるため）。期間がシーズン開始より前にかかるときは、シーズン初日を起点にします。<br>
+    データ: <a href="https://champs.pokedb.tokyo/pokemon/list" target="_blank" rel="noopener">ポケモンバトルデータベース チャンピオンズ</a> の使用率ランキングを毎日記録（日付はサイトの更新日）。
+  </footer>
+</section>
+</div>
+
+<script>
+const PERIODS = [{days: 3, label: "直近3日"}, {days: 7, label: "直近1週間"}, {days: 14, label: "直近2週間"}];
+const SHOW = 30;
+let DB = null, rule = "0", maxRank = 9999;
+const expanded = {};
+
+function addDays(iso, n) {
+  const d = new Date(iso + "T00:00:00Z"); d.setUTCDate(d.getUTCDate() + n);
+  return d.toISOString().slice(0, 10);
+}
+const md = iso => `${+iso.slice(5, 7)}/${+iso.slice(8, 10)}`;
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+
+function compare(R, latest, want) {
+  // 起点: want 以前で一番近い記録日。シーズン開始より前ならシーズン初日（＝一番古い記録日）
+  const days = Object.keys(R.days).sort();
+  let base = days.filter(d => d <= want && d < latest).pop();
+  let clamped = false;
+  if (!base) { base = days[0]; clamped = true; }
+  const old = R.days[base], now = R.days[latest];
+  const depth = R.depth[base];
+  const rows = [], fresh = [];
+  for (const [k, r] of Object.entries(now)) {
+    if (r > maxRank) continue;
+    if (k in old) { if (old[k] > r) rows.push({k, name: R.names[k] || k, from: old[k], to: r, d: old[k] - r}); }
+    else if (depth === "full") fresh.push({k, name: R.names[k] || k, to: r});
+  }
+  rows.sort((a, b) => b.d - a.d || a.to - b.to);
+  fresh.sort((a, b) => a.to - b.to);
+  return {base, clamped, rows, fresh, span: Math.round((new Date(latest) - new Date(base)) / 864e5)};
+}
+
+function render() {
+  const R = DB.rules[rule];
+  const days = Object.keys(R.days).sort();
+  const latest = days[days.length - 1];
+  document.getElementById("stat").textContent =
+    `シーズン${DB.season_label}（${md(DB.season_start)}〜${md(DB.season_end)}）・最新 ${md(latest)}・記録 ${days.length}日分`;
+  const url = k => `https://champs.pokedb.tokyo/pokemon/show/${k}?season=${DB.season}&rule=${rule}`;
+  document.getElementById("grid").innerHTML = PERIODS.map((p, i) => {
+    const c = compare(R, latest, addDays(latest, -p.days));
+    const key = rule + ":" + i;
+    const list = expanded[key] ? c.rows : c.rows.slice(0, SHOW);
+    let warn = "";
+    if (c.clamped) warn = `<div class="warn">シーズン開始（${md(DB.season_start)}）から${c.span}日しか経っていないため、${p.days}日前ではなくシーズン初日と比べています。${p.days}日分そろうのは ${md(addDays(c.base, p.days))} から。</div>`;
+    const body = list.map((r, j) => `<tr><td class="n">${j + 1}</td><td class="l"><a href="${url(r.k)}" target="_blank" rel="noopener">${esc(r.name)}</a></td>`
+      + `<td class="n">${r.from}</td><td>${r.to}</td><td class="up">+${r.d}</td></tr>`).join("");
+    const more = c.rows.length > SHOW
+      ? `<div class="more"><button data-k="${key}">${expanded[key] ? "閉じる" : `残り${c.rows.length - SHOW}件を表示`}</button></div>` : "";
+    const fresh = c.fresh.length ? `<div class="sec">圏外から（${md(c.base)}は未使用）${c.fresh.length}件</div><table>`
+      + c.fresh.slice(0, expanded[key] ? 999 : 10).map(r => `<tr><td class="l"><a href="${url(r.k)}" target="_blank" rel="noopener">${esc(r.name)}</a></td><td>${r.to}位</td><td class="new">圏外から</td></tr>`).join("")
+      + `</table>` : "";
+    return `<div class="card"><h3>${p.label}</h3><div class="range">${md(c.base)} → ${md(latest)}（${c.span}日）・上がった ${c.rows.length}種</div>${warn}`
+      + `<table><thead><tr><th></th><th class="l">ポケモン</th><th>${md(c.base)}</th><th>${md(latest)}</th><th>伸び</th></tr></thead><tbody>${body || `<tr><td class="l n" colspan="5">該当なし</td></tr>`}</tbody></table>${more}${fresh}</div>`;
+  }).join("");
+}
+
+document.getElementById("grid").addEventListener("click", e => {
+  const b = e.target.closest("button[data-k]"); if (!b) return;
+  expanded[b.dataset.k] = !expanded[b.dataset.k]; render();
+});
+document.getElementById("ruleSeg").addEventListener("click", e => {
+  const b = e.target.closest("button[data-rule]"); if (!b) return;
+  rule = b.dataset.rule;
+  document.querySelectorAll("#ruleSeg button").forEach(x => x.classList.toggle("on", x === b));
+  render();
+});
+document.getElementById("maxRank").addEventListener("change", e => { maxRank = +e.target.value; render(); });
+
+fetch("data/ranks.json?_=" + Date.now()).then(r => r.json()).then(d => { DB = d; render(); })
+  .catch(e => { document.getElementById("grid").textContent = "データを読めませんでした: " + e; });
+</script>
+</body>
+</html>
