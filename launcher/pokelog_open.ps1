@@ -6,12 +6,13 @@
 #   pokelog://open/usage     使用率取得
 #   pokelog://open/overlay   相手の採用率
 #   pokelog://open/pokelink  ポケ戦リンク
+#   pokelog://open/builder   構築ツール（poke-builder。全部には含まない）
 #   pokelog://close/all      全部閉じる
 param([string]$Url = "")
 
 $log = Join-Path $PSScriptRoot "launcher.log"
 $wake = "C:\Users\yt\pokechan-calc\wake"
-$tools = @("voice", "pani", "usage", "overlay", "pokelink")
+$tools = @("voice", "pani", "usage", "overlay", "pokelink", "builder")
 
 $m = [regex]::Match($Url, '^pokelog:/*(open|close)/([a-z]+)/?$')
 if (-not $m.Success) {
