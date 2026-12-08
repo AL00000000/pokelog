@@ -109,12 +109,13 @@ footer { color: var(--muted); font-size: .75rem; margin-top: 18px; line-height: 
     <div class="seg" id="ruleSeg"><button data-rule="0" class="on">シングル</button><button data-rule="1">ダブル</button></div>
     <div><label>今の順位</label><select id="maxRank">
       <option value="9999">全部</option><option value="30">30位以内</option><option value="50">50位以内</option>
-      <option value="100">100位以内</option><option value="150">150位以内</option></select></div>
+      <option value="100">100位以内</option><option value="150" selected>150位以内</option></select></div>
     <span class="stat" id="stat"></span>
   </div>
   <div class="grid" id="grid"></div>
   <footer>
     伸び = 起点の日の順位 − 最新の順位（上がった数）。上がったものだけを多い順に並べています。<br>
+    「今の順位」で絞ったとき（初期は150位以内）、その順位より下は数えません。起点の日にその順位より下（未使用も含む）だったポケモンは「150位以下」と表示し、伸びは150位から何位上がったか（150 − 最新の順位）です。<br>
     「圏外から」は起点の日にはランキングに載っていなかった（使われていなかった）ポケモン。<br>
     同じシーズンの中だけで比べます（シーズンが変わると新しいポケモンが入って全体が押し下がるため）。期間がシーズン開始より前にかかるときは、シーズン初日を起点にします。<br>
     データ: <a href="https://champs.pokedb.tokyo/pokemon/list" target="_blank" rel="noopener">ポケモンバトルデータベース チャンピオンズ</a> の使用率ランキングを毎日記録（日付はサイトの更新日）。
@@ -125,7 +126,7 @@ footer { color: var(--muted); font-size: .75rem; margin-top: 18px; line-height: 
 <script>
 const PERIODS = [{days: 3, label: "直近3日"}, {days: 7, label: "直近1週間"}, {days: 14, label: "直近2週間"}];
 const SHOW = 30;
-let DB = null, rule = "0", maxRank = 9999;
+let DB = null, rule = "0", maxRank = 150;
 const expanded = {};
 
 function addDays(iso, n) {
@@ -146,7 +147,12 @@ function compare(R, latest, want) {
   const rows = [], fresh = [];
   for (const [k, r] of Object.entries(now)) {
     if (r > maxRank) continue;
-    if (k in old) { if (old[k] > r) rows.push({k, name: R.names[k] || k, from: old[k], to: r, d: old[k] - r}); }
+    const capped = maxRank < 9999;
+    // 絞り込み中は、起点でその順位より下（未使用も含む）だったものを「◯位以下から」とし、◯位から何位上がったかで数える
+    if (capped && ((k in old && old[k] > maxRank) || (!(k in old) && depth === "full"))) {
+      if (maxRank > r) rows.push({k, name: R.names[k] || k, from: null, to: r, d: maxRank - r});
+    }
+    else if (k in old) { if (old[k] > r) rows.push({k, name: R.names[k] || k, from: old[k], to: r, d: old[k] - r}); }
     else if (depth === "full") fresh.push({k, name: R.names[k] || k, to: r});
   }
   rows.sort((a, b) => b.d - a.d || a.to - b.to);
@@ -168,7 +174,7 @@ function render() {
     let warn = "";
     if (c.clamped) warn = `<div class="warn">シーズン開始（${md(DB.season_start)}）から${c.span}日しか経っていないため、${p.days}日前ではなくシーズン初日と比べています。${p.days}日分そろうのは ${md(addDays(c.base, p.days))} から。</div>`;
     const body = list.map((r, j) => `<tr><td class="n">${j + 1}</td><td class="l"><a href="${url(r.k)}" target="_blank" rel="noopener">${esc(r.name)}</a></td>`
-      + `<td class="n">${r.from}</td><td>${r.to}</td><td class="up">+${r.d}</td></tr>`).join("");
+      + `<td class="n">${r.from === null ? `${maxRank}位以下` : r.from}</td><td>${r.to}</td><td class="up">+${r.d}</td></tr>`).join("");
     const more = c.rows.length > SHOW
       ? `<div class="more"><button data-k="${key}">${expanded[key] ? "閉じる" : `残り${c.rows.length - SHOW}件を表示`}</button></div>` : "";
     const fresh = c.fresh.length ? `<div class="sec">圏外から（${md(c.base)}は未使用）${c.fresh.length}件</div><table>`
