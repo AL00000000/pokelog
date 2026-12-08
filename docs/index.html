@@ -107,6 +107,7 @@ footer { color: var(--muted); font-size: .75rem; margin-top: 18px; line-height: 
 <section id="tab-rise">
   <div class="toolbar">
     <div class="seg" id="ruleSeg"><button data-rule="0" class="on">シングル</button><button data-rule="1">ダブル</button></div>
+    <div><label>並べ方</label><select id="sortBy"><option value="rate" selected>伸び率（上位ほど重い）</option><option value="diff">順位の差</option></select></div>
     <div><label>今の順位</label><select id="maxRank">
       <option value="9999">全部</option><option value="30">30位以内</option><option value="50">50位以内</option>
       <option value="100">100位以内</option><option value="150" selected>150位以内</option></select></div>
@@ -114,7 +115,8 @@ footer { color: var(--muted); font-size: .75rem; margin-top: 18px; line-height: 
   </div>
   <div class="grid" id="grid"></div>
   <footer>
-    伸び = 起点の日の順位 − 最新の順位（上がった数）。上がったものだけを多い順に並べています。<br>
+    伸び = 起点の日の順位 − 最新の順位（上がった数）。上がったものだけを並べています。<br>
+    伸び率 = (起点の順位 + 10) ÷ (最新の順位 + 10) − 1。同じ「3つ上がった」でも上位ほど大きくなります（20→17位は +11%、140→137位は +2%）。+10 は1位・2位の入れ替わりだけで +100% にならないための緩め。初期はこの伸び率の順。<br>
     「今の順位」で絞ったとき（初期は150位以内）、その順位より下は数えません。起点の日にその順位より下（未使用も含む）だったポケモンは「150位以下」と表示し、伸びは150位から何位上がったか（150 − 最新の順位）です。<br>
     「圏外から」は起点の日にはランキングに載っていなかった（使われていなかった）ポケモン。<br>
     同じシーズンの中だけで比べます（シーズンが変わると新しいポケモンが入って全体が押し下がるため）。期間がシーズン開始より前にかかるときは、シーズン初日を起点にします。<br>
@@ -126,7 +128,9 @@ footer { color: var(--muted); font-size: .75rem; margin-top: 18px; line-height: 
 <script>
 const PERIODS = [{days: 3, label: "直近3日"}, {days: 7, label: "直近1週間"}, {days: 14, label: "直近2週間"}];
 const SHOW = 30;
-let DB = null, rule = "0", maxRank = 150;
+let DB = null, rule = "0", maxRank = 150, sortBy = "rate";
+const K = 10;  // 伸び率の緩め
+const rate = (from, to) => (from + K) / (to + K) - 1;
 const expanded = {};
 
 function addDays(iso, n) {
@@ -155,7 +159,8 @@ function compare(R, latest, want) {
     else if (k in old) { if (old[k] > r) rows.push({k, name: R.names[k] || k, from: old[k], to: r, d: old[k] - r}); }
     else if (depth === "full") fresh.push({k, name: R.names[k] || k, to: r});
   }
-  rows.sort((a, b) => b.d - a.d || a.to - b.to);
+  rows.forEach(r => r.rate = rate(r.from === null ? maxRank : r.from, r.to));
+  rows.sort(sortBy === "rate" ? (a, b) => b.rate - a.rate || a.to - b.to : (a, b) => b.d - a.d || a.to - b.to);
   fresh.sort((a, b) => a.to - b.to);
   return {base, clamped, rows, fresh, span: Math.round((new Date(latest) - new Date(base)) / 864e5)};
 }
@@ -174,14 +179,14 @@ function render() {
     let warn = "";
     if (c.clamped) warn = `<div class="warn">シーズン開始（${md(DB.season_start)}）から${c.span}日しか経っていないため、${p.days}日前ではなくシーズン初日と比べています。${p.days}日分そろうのは ${md(addDays(c.base, p.days))} から。</div>`;
     const body = list.map((r, j) => `<tr><td class="n">${j + 1}</td><td class="l"><a href="${url(r.k)}" target="_blank" rel="noopener">${esc(r.name)}</a></td>`
-      + `<td class="n">${r.from === null ? `${maxRank}位以下` : r.from}</td><td>${r.to}</td><td class="up">+${r.d}</td></tr>`).join("");
+      + `<td class="n">${r.from === null ? `${maxRank}位以下` : r.from}</td><td>${r.to}</td><td class="up">+${r.d}</td><td class="up">+${Math.round(r.rate * 100)}%</td></tr>`).join("");
     const more = c.rows.length > SHOW
       ? `<div class="more"><button data-k="${key}">${expanded[key] ? "閉じる" : `残り${c.rows.length - SHOW}件を表示`}</button></div>` : "";
     const fresh = c.fresh.length ? `<div class="sec">圏外から（${md(c.base)}は未使用）${c.fresh.length}件</div><table>`
       + c.fresh.slice(0, expanded[key] ? 999 : 10).map(r => `<tr><td class="l"><a href="${url(r.k)}" target="_blank" rel="noopener">${esc(r.name)}</a></td><td>${r.to}位</td><td class="new">圏外から</td></tr>`).join("")
       + `</table>` : "";
     return `<div class="card"><h3>${p.label}</h3><div class="range">${md(c.base)} → ${md(latest)}（${c.span}日）・上がった ${c.rows.length}種</div>${warn}`
-      + `<table><thead><tr><th></th><th class="l">ポケモン</th><th>${md(c.base)}</th><th>${md(latest)}</th><th>伸び</th></tr></thead><tbody>${body || `<tr><td class="l n" colspan="5">該当なし</td></tr>`}</tbody></table>${more}${fresh}</div>`;
+      + `<table><thead><tr><th></th><th class="l">ポケモン</th><th>${md(c.base)}</th><th>${md(latest)}</th><th>伸び</th><th>伸び率</th></tr></thead><tbody>${body || `<tr><td class="l n" colspan="6">該当なし</td></tr>`}</tbody></table>${more}${fresh}</div>`;
   }).join("");
 }
 
@@ -195,6 +200,7 @@ document.getElementById("ruleSeg").addEventListener("click", e => {
   document.querySelectorAll("#ruleSeg button").forEach(x => x.classList.toggle("on", x === b));
   render();
 });
+document.getElementById("sortBy").addEventListener("change", e => { sortBy = e.target.value; render(); });
 document.getElementById("maxRank").addEventListener("change", e => { maxRank = +e.target.value; render(); });
 
 fetch("data/ranks.json?_=" + Date.now()).then(r => r.json()).then(d => { DB = d; render(); })
