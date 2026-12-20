@@ -1,0 +1,638 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ポケモン なき声クイズ</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&family=Noto+Sans+JP:wght@400;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg: #0f1923;
+  --surface: #1a2535;
+  --surface2: #243044;
+  --accent: #ffcb05;
+  --accent2: #3d7dca;
+  --text: #f0f0f0;
+  --text2: #8a9bb0;
+  --correct: #4caf50;
+  --wrong: #f44336;
+  --radius: 12px;
+}
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans JP', sans-serif;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.screen { display: none; width: 100%; max-width: 580px; padding: 2rem 1.5rem; animation: fadeIn .25s ease; flex-direction: column; align-items: center; }
+.screen.active { display: flex; }
+@keyframes fadeIn { from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)} }
+
+/* ===== TITLE ===== */
+.title-logo {
+  font-family: 'DotGothic16', monospace;
+  font-size: clamp(1.5rem, 5vw, 2.4rem);
+  color: var(--accent);
+  text-align: center;
+  line-height: 1.5;
+  margin-bottom: .4rem;
+  text-shadow: 0 0 24px rgba(255,203,5,.3);
+}
+.title-sub { color: var(--text2); font-size: .88rem; text-align: center; margin-bottom: 1.6rem; }
+
+/* ===== GEN FILTER ===== */
+.gen-section { width: 100%; margin-bottom: 1.4rem; }
+.gen-label { font-size: .8rem; color: var(--text2); margin-bottom: .7rem; display: flex; justify-content: space-between; align-items: center; }
+.gen-toggle-all { background: transparent; border: 1px solid var(--surface2); border-radius: 6px; color: var(--text2); font-size: .75rem; padding: .25rem .6rem; cursor: pointer; transition: border-color .2s, color .2s; }
+.gen-toggle-all:hover { border-color: var(--text2); color: var(--text); }
+.gen-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; }
+.gen-btn {
+  background: var(--surface);
+  border: 2px solid var(--surface2);
+  border-radius: 10px;
+  padding: .55rem .4rem;
+  cursor: pointer;
+  color: var(--text2);
+  font-size: .78rem;
+  font-family: 'Noto Sans JP', sans-serif;
+  transition: all .2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .2rem;
+  line-height: 1.3;
+}
+.gen-btn .gen-num { font-family: 'DotGothic16', monospace; font-size: 1rem; color: var(--text2); transition: color .2s; }
+.gen-btn .gen-count { font-size: .68rem; color: var(--text2); opacity: .7; }
+.gen-btn.on { border-color: var(--accent); background: rgba(255,203,5,.08); color: var(--text); }
+.gen-btn.on .gen-num { color: var(--accent); }
+
+/* ===== COURSE ===== */
+.course-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: .8rem; width: 100%; }
+.course-btn {
+  background: var(--surface);
+  border: 2px solid var(--surface2);
+  border-radius: var(--radius);
+  padding: 1.2rem .5rem;
+  cursor: pointer;
+  color: var(--text);
+  font-family: 'DotGothic16', monospace;
+  font-size: .95rem;
+  transition: border-color .2s, background .2s, transform .15s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: .35rem;
+}
+.course-btn:hover:not(:disabled) { border-color: var(--accent); background: var(--surface2); transform: translateY(-2px); }
+.course-btn:disabled { opacity: .35; cursor: not-allowed; }
+.course-btn .num { font-size: 1.7rem; color: var(--accent); }
+.course-btn .sub { font-size: .7rem; color: var(--text2); }
+.no-pokemon-msg { color: var(--wrong); font-size: .85rem; text-align: center; margin-top: .5rem; display: none; }
+
+/* ===== GAME ===== */
+.game-header { width: 100%; display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.4rem; }
+.progress-wrap { flex: 1; margin: 0 .8rem; }
+.progress-label { font-size: .75rem; color: var(--text2); margin-bottom: 4px; text-align: center; }
+.progress-bar { height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
+.progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s ease; }
+.lives { display: flex; gap: 4px; font-size: 1.3rem; }
+.heart { transition: opacity .3s; }
+.heart.lost { opacity: .18; }
+.score-badge { background: var(--surface); border: 1px solid var(--surface2); border-radius: 8px; padding: .3rem .7rem; font-family: 'DotGothic16', monospace; font-size: .85rem; color: var(--accent); white-space: nowrap; }
+
+.cry-card { background: var(--surface); border: 2px solid var(--surface2); border-radius: 20px; width: 100%; padding: 1.8rem; display: flex; flex-direction: column; align-items: center; gap: .9rem; margin-bottom: 1.2rem; }
+.play-btn { width: 88px; height: 88px; border-radius: 50%; background: var(--accent2); border: none; cursor: pointer; display: flex; align-items: center; justify-content: center; font-size: 2.2rem; transition: transform .15s, background .2s; box-shadow: 0 4px 20px rgba(61,125,202,.4); }
+.play-btn:hover { transform: scale(1.07); }
+.play-btn:active { transform: scale(.95); }
+.play-btn.playing { background: var(--accent); color: #000; animation: spin .8s linear infinite; }
+@keyframes spin { to{transform:rotate(360deg)} }
+.play-hint { font-size: .82rem; color: var(--text2); }
+
+.input-row { display: flex; gap: .6rem; width: 100%; }
+.ans-input { flex: 1; background: var(--surface); border: 2px solid var(--surface2); border-radius: var(--radius); padding: .8rem 1rem; font-size: 1.1rem; color: var(--text); font-family: 'Noto Sans JP', sans-serif; outline: none; transition: border-color .2s; }
+.ans-input:focus { border-color: var(--accent2); }
+.ans-input::placeholder { color: var(--text2); font-size: .88rem; }
+.ans-input:disabled { opacity: .55; }
+.decide-btn { background: var(--accent2); border: none; border-radius: var(--radius); padding: .8rem 1.1rem; color: #fff; font-size: .9rem; font-family: 'DotGothic16', monospace; cursor: pointer; white-space: nowrap; transition: background .2s, transform .15s; }
+.decide-btn:hover { background: #5591de; }
+.decide-btn:active { transform: scale(.96); }
+
+.result-msg { font-family: 'DotGothic16', monospace; font-size: 1rem; text-align: center; min-height: 1.5rem; transition: color .2s; margin-top: .2rem; }
+.result-msg.ok { color: var(--correct); }
+.result-msg.ng { color: var(--wrong); }
+.result-msg.hint-ans { color: var(--accent); }
+
+.next-btn { width: 100%; background: var(--accent); border: none; border-radius: var(--radius); padding: .85rem; font-family: 'DotGothic16', monospace; font-size: .95rem; color: #000; cursor: pointer; margin-top: .5rem; transition: background .2s; animation: pulse2 1s infinite; }
+.next-btn:hover { background: #ffd740; }
+@keyframes pulse2 { 0%,100%{opacity:1}50%{opacity:.75} }
+
+.sub-actions { display: flex; gap: .5rem; width: 100%; margin-top: .5rem; flex-wrap: wrap; }
+.ghost-btn { flex: 1; min-width: 0; background: transparent; border: 1px solid var(--surface2); border-radius: 10px; padding: .55rem .4rem; color: var(--text2); font-size: .75rem; cursor: pointer; font-family: 'Noto Sans JP', sans-serif; transition: border-color .2s, color .2s; white-space: nowrap; text-align: center; }
+.ghost-btn:hover { border-color: var(--text2); color: var(--text); }
+
+/* ===== RESULT ===== */
+.result-card { background: var(--surface); border: 2px solid var(--surface2); border-radius: 20px; width: 100%; padding: 2.2rem 2rem; display: flex; flex-direction: column; align-items: center; gap: .7rem; margin-bottom: 1.4rem; }
+.result-rank { font-family: 'DotGothic16', monospace; font-size: clamp(1.3rem, 4vw, 1.9rem); color: var(--accent); }
+.result-score { font-family: 'DotGothic16', monospace; font-size: clamp(1.9rem, 6vw, 3rem); color: var(--text); }
+.result-pct { color: var(--text2); font-size: .88rem; }
+.result-msg2 { font-size: .95rem; color: var(--text2); }
+.result-btns { display: flex; flex-direction: column; gap: .6rem; width: 100%; }
+.primary-btn { background: var(--accent); border: none; border-radius: var(--radius); padding: .85rem; font-family: 'DotGothic16', monospace; font-size: .95rem; color: #000; cursor: pointer; transition: background .2s; }
+.primary-btn:hover { background: #ffd740; }
+.secondary-btn { background: transparent; border: 2px solid var(--surface2); border-radius: var(--radius); padding: .75rem; font-family: 'DotGothic16', monospace; font-size: .88rem; color: var(--text2); cursor: pointer; transition: border-color .2s, color .2s; }
+.secondary-btn:hover { border-color: var(--text2); color: var(--text); }
+
+/* ===== LOADING ===== */
+.loading-icon { font-size: 3rem; animation: bounce2 .8s infinite alternate; margin-bottom: 1rem; }
+@keyframes bounce2 { from{transform:translateY(0)}to{transform:translateY(-10px)} }
+.loading-text { color: var(--text2); font-size: .9rem; }
+</style>
+</head>
+<body>
+
+<!-- タイトル画面 -->
+<div class="screen active" id="s-title">
+  <div class="title-logo">♪ だれの<br>なき声でしょう？</div>
+  <div class="title-sub">鳴き声を聞いてポケモンの名前を入力しよう</div>
+
+  <div class="gen-section">
+    <div class="gen-label">
+      <span>出題する世代を選ぶ</span>
+      <button class="gen-toggle-all" onclick="toggleAllGen()">全て切替</button>
+    </div>
+    <div class="gen-grid" id="gen-grid">
+      <!-- JS で生成 -->
+    </div>
+    <div class="no-pokemon-msg" id="no-pokemon-msg">⚠ 世代を1つ以上選んでください</div>
+  </div>
+
+  <div class="course-grid">
+    <button class="course-btn" id="btn-10" onclick="startGame(10)">
+      <span class="num">10</span><span>もん</span><span class="sub">かんたん</span>
+    </button>
+    <button class="course-btn" id="btn-30" onclick="startGame(30)">
+      <span class="num">30</span><span>もん</span><span class="sub">ふつう</span>
+    </button>
+    <button class="course-btn" id="btn-50" onclick="startGame(50)">
+      <span class="num">50</span><span>もん</span><span class="sub">むずかしい</span>
+    </button>
+  </div>
+
+  <div style="width:100%;margin-top:1rem;">
+    <div style="font-size:.8rem;color:var(--text2);margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem;">
+      <span>スペシャルモード</span>
+    </div>
+    <button class="course-btn" style="width:100%;flex-direction:row;justify-content:center;gap:.8rem;padding:1rem 1.2rem;border-color:#c0a030;background:rgba(255,203,5,.06);" onclick="startTop30()">
+      <span style="font-size:1.5rem;">🏆</span>
+      <span style="display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;">
+        <span style="font-family:'DotGothic16',monospace;font-size:1rem;color:var(--accent);">シングルトップ30</span>
+        <span style="font-size:.72rem;color:var(--text2);">対戦環境の人気ポケモン30匹を全問出題</span>
+      </span>
+    </button>
+  </div>
+</div>
+
+<!-- ローディング -->
+<div class="screen" id="s-loading">
+  <div class="loading-icon">🎵</div>
+  <div class="loading-text" id="loading-msg">よみこみ中...</div>
+</div>
+
+<!-- ゲーム画面 -->
+<div class="screen" id="s-game">
+  <div class="game-header">
+    <div class="score-badge" id="score-badge">★ 0</div>
+    <div class="progress-wrap">
+      <div class="progress-label" id="q-label">1 / 10</div>
+      <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+    </div>
+    <div class="lives" id="lives-disp">
+      <span class="heart">❤</span><span class="heart">❤</span><span class="heart">❤</span>
+    </div>
+  </div>
+  <div class="cry-card">
+    <button class="play-btn" id="play-btn" onclick="playCurrentCry()">▶</button>
+    <div class="play-hint">クリックで鳴き声を再生</div>
+  </div>
+  <div class="input-row">
+    <input class="ans-input" id="ans-input" type="text" placeholder="ポケモンの名前を入力…" autocomplete="off"
+      onkeydown="onKeyDown(event)">
+    <button class="decide-btn" onclick="submitAnswer()">決定</button>
+  </div>
+  <div class="result-msg" id="result-msg"></div>
+  <div id="next-wrap"></div>
+  <div class="sub-actions">
+    <button class="ghost-btn" onclick="showAnswer()">💡 答えを見る（ライフ-1）</button>
+    <button class="ghost-btn" onclick="skipQ()">⏭ スキップ（ライフ-1）</button>
+    <button class="ghost-btn" onclick="playCurrentCry()">🔊 もう一度</button>
+  </div>
+</div>
+
+<!-- 結果画面 -->
+<div class="screen" id="s-result">
+  <div class="result-card">
+    <div class="result-rank" id="res-rank"></div>
+    <div class="result-score" id="res-score"></div>
+    <div class="result-pct" id="res-pct"></div>
+    <div class="result-msg2" id="res-msg"></div>
+  </div>
+  <div class="result-btns">
+    <button class="primary-btn" onclick="retryGame()">もう一度（同じコース）</button>
+    <button class="secondary-btn" onclick="showScreen('s-title')">コース選びに戻る</button>
+  </div>
+</div>
+
+<script>
+// ===== シングルトップ30 =====
+// 画像のランキングに基づく固定リスト（PokeAPI species ID）
+const TOP30 = [
+  { id: 445, name: 'ガブリアス' },
+  { id: 998, name: 'ブリジュラス' },
+  { id: 906, name: 'マスカーニャ' },
+  { id: 730, name: 'アシレーヌ' },
+  { id: 6,   name: 'リザードン' },
+  { id: 823, name: 'アーマーガア' },
+  { id: 449, name: 'カバルドン' },
+  { id: 978, name: 'イダイトウ' },
+  { id: 448, name: 'ルカリオ' },
+  { id: 94,  name: 'ゲンガー' },
+  { id: 130, name: 'ギャラドス' },
+  { id: 681, name: 'ギルガルド' },
+  { id: 987, name: 'キラフロル' },
+  { id: 428, name: 'ミミロップ' },
+  { id: 212, name: 'ハッサム' },
+  { id: 670, name: 'フラエッテ' },
+  { id: 149, name: 'カイリュー' },
+  { id: 637, name: 'ウルガモス' },
+  { id: 778, name: 'ミミッキュ' },
+  { id: 121, name: 'スターミー' },
+  { id: 635, name: 'サザンドラ' },
+  { id: 479, name: 'ロトム' },
+  { id: 904, name: 'ダイケンキ' },
+  { id: 983, name: 'ドドゲザン' },
+  { id: 655, name: 'マフォクシー' },
+  { id: 956, name: 'ソウブレイズ' },
+  { id: 960, name: 'ラウドボーン' },
+  { id: 658, name: 'ゲッコウガ' },
+  { id: 3,   name: 'フシギバナ' },
+  { id: 197, name: 'ブラッキー' },
+];
+
+let isTop30Mode = false;
+
+async function startTop30() {
+  isTop30Mode = true;
+  TOTAL = 30;
+  score = 0; qNum = 0; lives = 3; gameActive = true;
+  // TOP30は名前を内部で持つので API から日本語名取得不要
+  // ただし鳴き声URLのためにIDを使う
+  filteredPool = TOP30.map(p => ({
+    id: p.id,
+    name: p.name,
+    url: `https://pokeapi.co/api/v2/pokemon-species/${p.id}/`,
+    prefetchedName: p.name
+  }));
+  // シャッフル
+  for (let i = filteredPool.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [filteredPool[i], filteredPool[j]] = [filteredPool[j], filteredPool[i]];
+  }
+  await loadQ();
+}
+
+// ===== 世代定義 =====
+const GENS = [
+  { id: 1, label: '第1世代', sub: 'カントー', range: [1, 151] },
+  { id: 2, label: '第2世代', sub: 'ジョウト', range: [152, 251] },
+  { id: 3, label: '第3世代', sub: 'ホウエン', range: [252, 386] },
+  { id: 4, label: '第4世代', sub: 'シンオウ', range: [387, 493] },
+  { id: 5, label: '第5世代', sub: 'イッシュ', range: [494, 649] },
+  { id: 6, label: '第6世代', sub: 'カロス', range: [650, 721] },
+  { id: 7, label: '第7世代', sub: 'アローラ', range: [722, 809] },
+  { id: 8, label: '第8世代', sub: 'ガラル', range: [810, 905] },
+  { id: 9, label: '第9世代', sub: 'パルデア', range: [906, 1025] },
+];
+
+let enabledGens = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]); // 全ON
+
+let TOTAL = 10;
+let score = 0, qNum = 0, lives = 3, cur = null, answered = false, gameActive = false;
+let allPokemon = []; // 全種リスト [{id, name(英), url}]
+let filteredPool = []; // 有効世代のみ
+
+// ===== 世代ボタン生成 =====
+function buildGenGrid() {
+  const grid = document.getElementById('gen-grid');
+  grid.innerHTML = '';
+  GENS.forEach(g => {
+    const btn = document.createElement('button');
+    btn.className = 'gen-btn on';
+    btn.id = `gen-btn-${g.id}`;
+    btn.innerHTML = `<span class="gen-num">${g.label}</span><span>${g.sub}</span><span class="gen-count">${g.range[0]}〜${g.range[1]}</span>`;
+    btn.onclick = () => toggleGen(g.id);
+    grid.appendChild(btn);
+  });
+}
+
+function toggleGen(id) {
+  if (enabledGens.has(id)) {
+    enabledGens.delete(id);
+    document.getElementById(`gen-btn-${id}`).classList.remove('on');
+  } else {
+    enabledGens.add(id);
+    document.getElementById(`gen-btn-${id}`).classList.add('on');
+  }
+  updateCourseButtons();
+}
+
+function toggleAllGen() {
+  if (enabledGens.size === GENS.length) {
+    enabledGens.clear();
+    GENS.forEach(g => document.getElementById(`gen-btn-${g.id}`).classList.remove('on'));
+  } else {
+    GENS.forEach(g => { enabledGens.add(g.id); document.getElementById(`gen-btn-${g.id}`).classList.add('on'); });
+  }
+  updateCourseButtons();
+}
+
+function updateCourseButtons() {
+  const count = getFilteredCount();
+  const noMsg = document.getElementById('no-pokemon-msg');
+  const disabled = count === 0;
+  noMsg.style.display = disabled ? 'block' : 'none';
+  ['btn-10','btn-30','btn-50'].forEach(id => {
+    document.getElementById(id).disabled = disabled;
+  });
+}
+
+function getFilteredCount() {
+  if (allPokemon.length === 0) {
+    // リスト未取得の場合は範囲で概算
+    let n = 0;
+    enabledGens.forEach(id => { const g = GENS.find(x => x.id === id); if (g) n += g.range[1] - g.range[0] + 1; });
+    return n;
+  }
+  return allPokemon.filter(p => isInEnabledGen(p.id)).length;
+}
+
+function isInEnabledGen(pokemonId) {
+  for (const gid of enabledGens) {
+    const g = GENS.find(x => x.id === gid);
+    if (g && pokemonId >= g.range[0] && pokemonId <= g.range[1]) return true;
+  }
+  return false;
+}
+
+// ===== 画面制御 =====
+function showScreen(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(id).classList.add('active');
+}
+
+function setLoadingMsg(msg) {
+  document.getElementById('loading-msg').textContent = msg;
+}
+
+// ===== API =====
+async function fetchJ(url) {
+  const r = await fetch(url);
+  if (!r.ok) throw new Error(r.status);
+  return r.json();
+}
+
+// ===== ゲーム開始 =====
+async function startGame(total) {
+  if (enabledGens.size === 0) { updateCourseButtons(); return; }
+  isTop30Mode = false;
+  TOTAL = total;
+  score = 0; qNum = 0; lives = 3; gameActive = true;
+
+  if (allPokemon.length === 0) {
+    showScreen('s-loading');
+    setLoadingMsg('ポケモンデータをよみこみ中...');
+    try {
+      const list = await fetchJ('https://pokeapi.co/api/v2/pokemon-species?limit=10000');
+      // url から id を取得して保持
+      allPokemon = list.results.map(r => {
+        const parts = r.url.replace(/\/$/, '').split('/');
+        return { id: parseInt(parts[parts.length - 1]), name: r.name, url: r.url };
+      });
+    } catch(e) {
+      setLoadingMsg('エラー。ページを再読込してください。');
+      return;
+    }
+  }
+
+  // フィルタ済みプール構築
+  filteredPool = allPokemon.filter(p => isInEnabledGen(p.id));
+  if (filteredPool.length === 0) {
+    showScreen('s-title');
+    updateCourseButtons();
+    return;
+  }
+
+  await loadQ();
+}
+
+// ===== 問題読み込み =====
+async function loadQ() {
+  if (qNum >= TOTAL || lives <= 0) { showEnd(); return; }
+  showScreen('s-loading');
+  setLoadingMsg('よみこみ中...');
+  qNum++;
+  answered = false;
+
+  try {
+    const entry = isTop30Mode
+      ? filteredPool[qNum - 1]  // TOP30はシャッフル済み順に出題
+      : filteredPool[Math.floor(Math.random() * filteredPool.length)];
+
+    let pokeName, pokeId;
+    if (entry.prefetchedName) {
+      pokeName = entry.prefetchedName;
+      pokeId = entry.id;
+    } else {
+      const d = await fetchJ(entry.url);
+      const f = d.names.find(x => x.language.name === 'ja-Hrkt') || d.names.find(x => x.language.name === 'ja');
+      pokeName = f ? f.name : d.name;
+      pokeId = d.id;
+    }
+    cur = {
+      id: pokeId,
+      name: pokeName,
+      crySource: `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${pokeId}.ogg`
+    };
+
+    showScreen('s-game');
+    updateHeader();
+
+    const input = document.getElementById('ans-input');
+    input.value = '';
+    input.disabled = false;
+    const rm = document.getElementById('result-msg');
+    rm.textContent = '';
+    rm.className = 'result-msg';
+    document.getElementById('next-wrap').innerHTML = '';
+
+    const pb = document.getElementById('play-btn');
+    pb.textContent = '▶';
+    pb.classList.remove('playing');
+
+    input.focus();
+    setTimeout(() => playCurrentCry(), 500);
+  } catch(e) {
+    console.warn(e);
+    setLoadingMsg('エラー。やりなおし中...');
+    setTimeout(loadQ, 1500);
+  }
+}
+
+function updateHeader() {
+  document.getElementById('score-badge').textContent = `★ ${score}`;
+  document.getElementById('q-label').textContent = `${qNum} / ${TOTAL}`;
+  document.getElementById('prog-fill').style.width = `${(qNum / TOTAL) * 100}%`;
+  document.getElementById('lives-disp').querySelectorAll('.heart').forEach((h, i) => h.classList.toggle('lost', i >= lives));
+}
+
+// ===== 再生 =====
+function playCurrentCry() {
+  if (!cur || !cur.crySource) return;
+  const pb = document.getElementById('play-btn');
+  const a = new Audio(cur.crySource);
+  if (pb) { pb.textContent = '↻'; pb.classList.add('playing'); }
+  a.play().then(() => {
+    a.onended = () => { if (pb) { pb.textContent = '▶'; pb.classList.remove('playing'); } };
+  }).catch(() => { if (pb) { pb.textContent = '▶'; pb.classList.remove('playing'); } });
+}
+
+// ===== 正規化 =====
+function normalize(s) {
+  return s.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60))
+          .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
+          .toLowerCase().replace(/[ー－―−]/g, 'ー').trim();
+}
+
+function onKeyDown(e) {
+  if (e.key === 'Enter') { e.preventDefault(); submitAnswer(); }
+}
+
+// ===== 回答 =====
+function submitAnswer() {
+  if (answered || !gameActive) return;
+  const input = document.getElementById('ans-input');
+  if (!input) return;
+  const val = input.value.trim();
+  if (!val) return;
+  answered = true;
+  input.disabled = true;
+  const ok = normalize(val) === normalize(cur.name);
+  const rm = document.getElementById('result-msg');
+  if (ok) {
+    score++;
+    rm.textContent = '✓ せいかい！';
+    rm.className = 'result-msg ok';
+    playBeep(true);
+  } else {
+    lives--;
+    rm.textContent = `✗ はずれ…「${cur.name}」でした`;
+    rm.className = 'result-msg ng';
+    playBeep(false);
+  }
+  updateHeader();
+  afterAnswer(ok);
+}
+
+function showAnswer() {
+  if (!gameActive || answered) return;
+  answered = true;
+  lives--;
+  const input = document.getElementById('ans-input');
+  if (input) input.disabled = true;
+  const rm = document.getElementById('result-msg');
+  rm.textContent = `💡 こたえ：「${cur.name}」`;
+  rm.className = 'result-msg hint-ans';
+  playBeep(false);
+  updateHeader();
+  afterAnswer(false);
+}
+
+function skipQ() {
+  if (!gameActive || answered) return;
+  answered = true;
+  lives--;
+  const input = document.getElementById('ans-input');
+  if (input) input.disabled = true;
+  const rm = document.getElementById('result-msg');
+  rm.textContent = `⏭ スキップ…「${cur.name}」でした`;
+  rm.className = 'result-msg ng';
+  playBeep(false);
+  updateHeader();
+  afterAnswer(false);
+}
+
+function afterAnswer(ok) {
+  if (lives <= 0 || qNum >= TOTAL) { setTimeout(showEnd, ok ? 1200 : 1800); return; }
+  const wrap = document.getElementById('next-wrap');
+  const nb = document.createElement('button');
+  nb.className = 'next-btn';
+  nb.textContent = '▶ つぎへ　[Enter]';
+  nb.onclick = loadQ;
+  wrap.appendChild(nb);
+  function onEnterNext(e) {
+    if (e.key === 'Enter') { document.removeEventListener('keydown', onEnterNext); loadQ(); }
+  }
+  document.addEventListener('keydown', onEnterNext);
+}
+
+// ===== 結果 =====
+function showEnd() {
+  gameActive = false;
+  const p = Math.round(score / TOTAL * 100);
+  const ranks = [
+    [.9,'ポケモンマスター！','完璧だ！すごい！'],
+    [.7,'ジムリーダー級','よくできました！'],
+    [.5,'トレーナー','なかなかです！'],
+    [.3,'けんきゅうせい','まだまだこれから！'],
+    [0, 'みならい','もっと練習しよう！']
+  ];
+  const [, rank, msg] = ranks.find(([r]) => score / TOTAL >= r);
+  document.getElementById('res-rank').textContent = rank;
+  document.getElementById('res-score').textContent = `${score} / ${TOTAL}`;
+  document.getElementById('res-pct').textContent = `せいかいりつ ${p}%`;
+  document.getElementById('res-msg').textContent = msg;
+  showScreen('s-result');
+}
+
+function retryGame() {
+  if (isTop30Mode) { startTop30(); return; }
+  score = 0; qNum = 0; lives = 3; gameActive = true;
+  filteredPool = allPokemon.filter(p => isInEnabledGen(p.id));
+  loadQ();
+}
+
+// ===== ビープ =====
+function playBeep(ok) {
+  try {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.connect(g); g.connect(ctx.destination);
+    const t = ctx.currentTime;
+    if (ok) { o.frequency.setValueAtTime(523,t); o.frequency.setValueAtTime(659,t+.1); o.frequency.setValueAtTime(784,t+.2); }
+    else { o.frequency.setValueAtTime(200,t); o.frequency.setValueAtTime(150,t+.12); }
+    g.gain.setValueAtTime(.15,t); g.gain.exponentialRampToValueAtTime(.001,t+.45);
+    o.start(t); o.stop(t+.45);
+  } catch(e) {}
+}
+
+// ===== 初期化 =====
+buildGenGrid();
+updateCourseButtons();
+</script>
+</body>
+</html>
