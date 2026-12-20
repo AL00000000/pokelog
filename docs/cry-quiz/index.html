@@ -101,9 +101,6 @@ body {
 .progress-label { font-size: .75rem; color: var(--text2); margin-bottom: 4px; text-align: center; }
 .progress-bar { height: 6px; background: var(--surface2); border-radius: 99px; overflow: hidden; }
 .progress-fill { height: 100%; background: var(--accent); border-radius: 99px; transition: width .4s ease; }
-.lives { display: flex; gap: 4px; font-size: 1.3rem; }
-.heart { transition: opacity .3s; }
-.heart.lost { opacity: .18; }
 .score-badge { background: var(--surface); border: 1px solid var(--surface2); border-radius: 8px; padding: .3rem .7rem; font-family: 'DotGothic16', monospace; font-size: .85rem; color: var(--accent); white-space: nowrap; }
 
 .cry-card { background: var(--surface); border: 2px solid var(--surface2); border-radius: 20px; width: 100%; padding: 1.8rem; display: flex; flex-direction: column; align-items: center; gap: .9rem; margin-bottom: 1.2rem; }
@@ -152,23 +149,82 @@ body {
 .loading-icon { font-size: 3rem; animation: bounce2 .8s infinite alternate; margin-bottom: 1rem; }
 @keyframes bounce2 { from{transform:translateY(0)}to{transform:translateY(-10px)} }
 .loading-text { color: var(--text2); font-size: .9rem; }
+
+/* ===== 答え方（文字・音声・4択） ===== */
+.mode-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: .5rem; width: 100%; margin-bottom: 1.2rem; }
+.mode-btn { background: var(--surface); border: 2px solid var(--surface2); border-radius: 10px; padding: .6rem .3rem; color: var(--text2); cursor: pointer; font-family: 'Noto Sans JP', sans-serif; font-size: .85rem; display: flex; flex-direction: column; align-items: center; gap: .1rem; }
+.mode-btn .ic { font-size: 1.2rem; }
+.mode-btn.on { border-color: var(--accent); background: rgba(255,203,5,.08); color: var(--text); }
+.ans-area { width: 100%; display: flex; flex-direction: column; gap: .6rem; }
+.choice-grid { display: grid; grid-template-columns: 1fr 1fr; gap: .6rem; width: 100%; }
+.choice-btn { background: var(--surface); border: 2px solid var(--surface2); border-radius: var(--radius); padding: .9rem .5rem; color: var(--text); font-size: 1.05rem; font-family: 'Noto Sans JP', sans-serif; font-weight: 700; cursor: pointer; transition: border-color .15s, background .15s; }
+.choice-btn:hover:not(:disabled) { border-color: var(--accent2); background: var(--surface2); }
+.choice-btn:disabled { cursor: default; }
+.choice-btn.ok { border-color: var(--correct); background: rgba(76,175,80,.18); opacity: 1; }
+.choice-btn.ng { border-color: var(--wrong); background: rgba(244,67,54,.15); opacity: .8; }
+.choice-btn.dim { opacity: .45; }
+.mic-btn { width: 100%; background: var(--surface); border: 2px solid var(--accent2); border-radius: var(--radius); padding: .9rem; color: var(--text); font-size: 1rem; font-family: 'Noto Sans JP', sans-serif; cursor: pointer; }
+.mic-btn.listening { border-color: var(--wrong); background: rgba(244,67,54,.12); animation: pulse2 1s infinite; }
+.mic-btn:disabled { opacity: .5; cursor: default; }
+.heard { font-size: .8rem; color: var(--text2); text-align: center; min-height: 1.1rem; }
+
+/* ===== 対戦 ===== */
+.battle-box { width: 100%; margin-top: 1.4rem; padding-top: 1.2rem; border-top: 1px solid var(--surface2); display: flex; flex-direction: column; gap: .6rem; }
+.battle-box .lbl { font-size: .8rem; color: var(--text2); }
+.join-row { display: flex; gap: .5rem; }
+.join-row input, .dlg input, .room-settings select { background: var(--surface); border: 2px solid var(--surface2); border-radius: 10px; padding: .6rem .8rem; color: var(--text); font-size: 1rem; font-family: 'Noto Sans JP', sans-serif; outline: none; }
+.join-row input { flex: 1; min-width: 0; text-transform: uppercase; }
+.msg { font-size: .85rem; color: var(--accent); text-align: center; min-height: 1.2rem; }
+.room-title { font-family: 'DotGothic16', monospace; color: var(--accent); font-size: 1.4rem; margin-bottom: .8rem; }
+.invite { width: 100%; background: var(--surface); border: 2px dashed var(--accent); border-radius: var(--radius); padding: .8rem; display: flex; flex-direction: column; gap: .5rem; margin-bottom: 1rem; }
+.invite .url { font-size: .8rem; word-break: break-all; color: var(--text); user-select: all; }
+.invite .hint { font-size: .75rem; color: var(--text2); }
+.players { width: 100%; display: flex; flex-direction: column; gap: .35rem; margin-bottom: 1rem; }
+.player { display: flex; justify-content: space-between; align-items: center; background: var(--surface); border: 1px solid var(--surface2); border-radius: 10px; padding: .5rem .8rem; font-size: .95rem; }
+.player.me { border-color: var(--accent2); }
+.player.off { opacity: .45; }
+.player .pts { font-family: 'DotGothic16', monospace; color: var(--accent); }
+.player .tag { font-size: .7rem; color: var(--text2); margin-left: .4rem; }
+.room-settings { width: 100%; display: flex; flex-direction: column; gap: .7rem; margin-bottom: 1rem; }
+.room-settings .row { display: flex; align-items: center; justify-content: space-between; gap: .6rem; font-size: .85rem; color: var(--text2); flex-wrap: wrap; }
+.gen-checks { display: flex; flex-wrap: wrap; gap: .3rem; }
+.gen-checks button { background: var(--surface); border: 1px solid var(--surface2); border-radius: 6px; color: var(--text2); font-size: .75rem; padding: .25rem .45rem; cursor: pointer; }
+.gen-checks button.on { border-color: var(--accent); color: var(--accent); }
+.gen-checks button:disabled { cursor: default; }
+.rank-list { width: 100%; margin-bottom: 1rem; }
+.timer { font-family: 'DotGothic16', monospace; font-size: .95rem; color: var(--text2); min-width: 3.2rem; text-align: right; }
+.timer.low { color: var(--wrong); }
+.mini-scores { width: 100%; display: flex; flex-wrap: wrap; gap: .35rem; justify-content: center; margin-bottom: 1rem; }
+.mini-scores span { background: var(--surface); border: 1px solid var(--surface2); border-radius: 99px; padding: .2rem .65rem; font-size: .8rem; }
+.mini-scores span.me { border-color: var(--accent2); }
+.mini-scores span.passed { opacity: .5; }
+.mini-scores b { color: var(--accent); font-family: 'DotGothic16', monospace; margin-left: .3rem; }
+.dlg { position: fixed; inset: 0; background: rgba(0,0,0,.6); display: flex; align-items: center; justify-content: center; z-index: 10; }
+.dlg.hidden { display: none; }
+.dlg .box { background: var(--bg); border: 2px solid var(--surface2); border-radius: 16px; padding: 1.4rem; width: min(90vw, 360px); display: flex; flex-direction: column; gap: .8rem; }
+.dlg .box h3 { font-size: 1rem; }
+.toast { position: fixed; bottom: 1.2rem; left: 50%; transform: translateX(-50%); background: var(--surface2); border: 1px solid var(--accent); color: var(--text); border-radius: 10px; padding: .6rem 1rem; font-size: .88rem; z-index: 20; }
+.toast.hidden { display: none; }
 </style>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script src="https://unpkg.com/mqtt@5.10.1/dist/mqtt.min.js"></script>
 </head>
 <body>
 
 <!-- タイトル画面 -->
 <div class="screen active" id="s-title">
   <div class="title-logo">♪ だれの<br>なき声でしょう？</div>
-  <div class="title-sub">鳴き声を聞いてポケモンの名前を入力しよう</div>
+  <div class="title-sub">鳴き声を聞いてポケモンの名前を当てよう</div>
+
+  <div class="gen-label" style="width:100%"><span>答え方</span></div>
+  <div class="mode-row" id="mode-row"></div>
 
   <div class="gen-section">
     <div class="gen-label">
       <span>出題する世代を選ぶ</span>
       <button class="gen-toggle-all" onclick="toggleAllGen()">全て切替</button>
     </div>
-    <div class="gen-grid" id="gen-grid">
-      <!-- JS で生成 -->
-    </div>
+    <div class="gen-grid" id="gen-grid"></div>
     <div class="no-pokemon-msg" id="no-pokemon-msg">⚠ 世代を1つ以上選んでください</div>
   </div>
 
@@ -185,9 +241,7 @@ body {
   </div>
 
   <div style="width:100%;margin-top:1rem;">
-    <div style="font-size:.8rem;color:var(--text2);margin-bottom:.7rem;display:flex;align-items:center;gap:.5rem;">
-      <span>スペシャルモード</span>
-    </div>
+    <div style="font-size:.8rem;color:var(--text2);margin-bottom:.7rem;">スペシャルモード</div>
     <button class="course-btn" style="width:100%;flex-direction:row;justify-content:center;gap:.8rem;padding:1rem 1.2rem;border-color:#c0a030;background:rgba(255,203,5,.06);" onclick="startTop30()">
       <span style="font-size:1.5rem;">🏆</span>
       <span style="display:flex;flex-direction:column;align-items:flex-start;gap:.15rem;">
@@ -195,6 +249,16 @@ body {
         <span style="font-size:.72rem;color:var(--text2);">対戦環境の人気ポケモン30匹を全問出題</span>
       </span>
     </button>
+  </div>
+
+  <div class="battle-box">
+    <div class="lbl">みんなで対戦（部屋を作った人が招待URLを送る）</div>
+    <button class="primary-btn" id="btn-create">⚔ 対戦の部屋を作る</button>
+    <div class="join-row">
+      <input id="join-code" maxlength="6" placeholder="部屋コード">
+      <button class="secondary-btn" id="btn-join">入る</button>
+    </div>
+    <div class="msg" id="lobby-msg"></div>
   </div>
 </div>
 
@@ -204,7 +268,7 @@ body {
   <div class="loading-text" id="loading-msg">よみこみ中...</div>
 </div>
 
-<!-- ゲーム画面 -->
+<!-- ひとりで遊ぶ -->
 <div class="screen" id="s-game">
   <div class="game-header">
     <div class="score-badge" id="score-badge">★ 0</div>
@@ -212,25 +276,19 @@ body {
       <div class="progress-label" id="q-label">1 / 10</div>
       <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
     </div>
-    <div class="lives" id="lives-disp">
-      <span class="heart">❤</span><span class="heart">❤</span><span class="heart">❤</span>
-    </div>
   </div>
   <div class="cry-card">
     <button class="play-btn" id="play-btn" onclick="playCurrentCry()">▶</button>
     <div class="play-hint">クリックで鳴き声を再生</div>
   </div>
-  <div class="input-row">
-    <input class="ans-input" id="ans-input" type="text" placeholder="ポケモンの名前を入力…" autocomplete="off"
-      onkeydown="onKeyDown(event)">
-    <button class="decide-btn" onclick="submitAnswer()">決定</button>
-  </div>
+  <div class="ans-area" id="solo-ans"></div>
   <div class="result-msg" id="result-msg"></div>
   <div id="next-wrap"></div>
   <div class="sub-actions">
-    <button class="ghost-btn" onclick="showAnswer()">💡 答えを見る（ライフ-1）</button>
-    <button class="ghost-btn" onclick="skipQ()">⏭ スキップ（ライフ-1）</button>
+    <button class="ghost-btn" onclick="showAnswer()">💡 答えを見る</button>
+    <button class="ghost-btn" onclick="skipQ()">⏭ スキップ</button>
     <button class="ghost-btn" onclick="playCurrentCry()">🔊 もう一度</button>
+    <button class="ghost-btn" onclick="quitSolo()">🏠 やめる</button>
   </div>
 </div>
 
@@ -248,391 +306,56 @@ body {
   </div>
 </div>
 
-<script>
-// ===== シングルトップ30 =====
-// 画像のランキングに基づく固定リスト（PokeAPI species ID）
-const TOP30 = [
-  { id: 445, name: 'ガブリアス' },
-  { id: 998, name: 'ブリジュラス' },
-  { id: 906, name: 'マスカーニャ' },
-  { id: 730, name: 'アシレーヌ' },
-  { id: 6,   name: 'リザードン' },
-  { id: 823, name: 'アーマーガア' },
-  { id: 449, name: 'カバルドン' },
-  { id: 978, name: 'イダイトウ' },
-  { id: 448, name: 'ルカリオ' },
-  { id: 94,  name: 'ゲンガー' },
-  { id: 130, name: 'ギャラドス' },
-  { id: 681, name: 'ギルガルド' },
-  { id: 987, name: 'キラフロル' },
-  { id: 428, name: 'ミミロップ' },
-  { id: 212, name: 'ハッサム' },
-  { id: 670, name: 'フラエッテ' },
-  { id: 149, name: 'カイリュー' },
-  { id: 637, name: 'ウルガモス' },
-  { id: 778, name: 'ミミッキュ' },
-  { id: 121, name: 'スターミー' },
-  { id: 635, name: 'サザンドラ' },
-  { id: 479, name: 'ロトム' },
-  { id: 904, name: 'ダイケンキ' },
-  { id: 983, name: 'ドドゲザン' },
-  { id: 655, name: 'マフォクシー' },
-  { id: 956, name: 'ソウブレイズ' },
-  { id: 960, name: 'ラウドボーン' },
-  { id: 658, name: 'ゲッコウガ' },
-  { id: 3,   name: 'フシギバナ' },
-  { id: 197, name: 'ブラッキー' },
-];
+<!-- 対戦：部屋（待合・結果） -->
+<div class="screen" id="s-room">
+  <div class="room-title">⚔ 対戦の部屋 <span id="room-code"></span></div>
+  <div class="invite" id="invite">
+    <div class="hint">この招待URLを一緒に遊ぶ人に送ってください（開くと名前を聞かれて、この部屋に入ります）</div>
+    <div class="url" id="invite-url"></div>
+    <button class="secondary-btn" id="btn-copy">招待URLをコピー</button>
+  </div>
+  <div class="rank-list" id="rank-list"></div>
+  <div class="players" id="room-players"></div>
+  <div class="room-settings" id="room-settings"></div>
+  <button class="primary-btn" id="btn-start" style="width:100%">ゲーム開始</button>
+  <div class="msg" id="room-msg"></div>
+  <div class="sub-actions"><button class="ghost-btn" id="btn-rename">名前を変える</button><button class="ghost-btn" id="btn-leave">部屋を出る</button></div>
+</div>
 
-let isTop30Mode = false;
+<!-- 対戦：出題中 -->
+<div class="screen" id="s-battle">
+  <div class="game-header">
+    <div class="score-badge" id="b-q">1 / 10</div>
+    <div class="progress-wrap">
+      <div class="progress-label" id="b-label">早いもの勝ち</div>
+      <div class="progress-bar"><div class="progress-fill" id="b-fill" style="width:0%"></div></div>
+    </div>
+    <div class="timer" id="b-timer"></div>
+  </div>
+  <div class="mini-scores" id="b-scores"></div>
+  <div class="cry-card">
+    <button class="play-btn" id="b-play">▶</button>
+    <div class="play-hint">クリックで鳴き声をもう一度</div>
+  </div>
+  <div class="ans-area" id="battle-ans"></div>
+  <div class="result-msg" id="b-msg"></div>
+  <div class="sub-actions">
+    <button class="ghost-btn" id="b-pass">🏳 わからない（パス）</button>
+    <button class="ghost-btn" id="b-quit">🏠 部屋の画面へ（親のみ）</button>
+  </div>
+</div>
 
-async function startTop30() {
-  isTop30Mode = true;
-  TOTAL = 30;
-  score = 0; qNum = 0; lives = 3; gameActive = true;
-  // TOP30は名前を内部で持つので API から日本語名取得不要
-  // ただし鳴き声URLのためにIDを使う
-  filteredPool = TOP30.map(p => ({
-    id: p.id,
-    name: p.name,
-    url: `https://pokeapi.co/api/v2/pokemon-species/${p.id}/`,
-    prefetchedName: p.name
-  }));
-  // シャッフル
-  for (let i = filteredPool.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [filteredPool[i], filteredPool[j]] = [filteredPool[j], filteredPool[i]];
-  }
-  await loadQ();
-}
+<div class="dlg hidden" id="name-dlg"><div class="box">
+  <h3 id="name-dlg-title">名前を入れてください</h3>
+  <input id="name-dlg-input" maxlength="12" placeholder="なまえ" autocomplete="nickname">
+  <button class="primary-btn" id="name-dlg-ok">決定</button>
+  <button class="secondary-btn" id="name-dlg-cancel">やめる</button>
+</div></div>
+<div class="toast hidden" id="toast"></div>
 
-// ===== 世代定義 =====
-const GENS = [
-  { id: 1, label: '第1世代', sub: 'カントー', range: [1, 151] },
-  { id: 2, label: '第2世代', sub: 'ジョウト', range: [152, 251] },
-  { id: 3, label: '第3世代', sub: 'ホウエン', range: [252, 386] },
-  { id: 4, label: '第4世代', sub: 'シンオウ', range: [387, 493] },
-  { id: 5, label: '第5世代', sub: 'イッシュ', range: [494, 649] },
-  { id: 6, label: '第6世代', sub: 'カロス', range: [650, 721] },
-  { id: 7, label: '第7世代', sub: 'アローラ', range: [722, 809] },
-  { id: 8, label: '第8世代', sub: 'ガラル', range: [810, 905] },
-  { id: 9, label: '第9世代', sub: 'パルデア', range: [906, 1025] },
-];
-
-let enabledGens = new Set([1, 2, 3, 4, 5, 6, 7, 8, 9]); // 全ON
-
-let TOTAL = 10;
-let score = 0, qNum = 0, lives = 3, cur = null, answered = false, gameActive = false;
-let allPokemon = []; // 全種リスト [{id, name(英), url}]
-let filteredPool = []; // 有効世代のみ
-
-// ===== 世代ボタン生成 =====
-function buildGenGrid() {
-  const grid = document.getElementById('gen-grid');
-  grid.innerHTML = '';
-  GENS.forEach(g => {
-    const btn = document.createElement('button');
-    btn.className = 'gen-btn on';
-    btn.id = `gen-btn-${g.id}`;
-    btn.innerHTML = `<span class="gen-num">${g.label}</span><span>${g.sub}</span><span class="gen-count">${g.range[0]}〜${g.range[1]}</span>`;
-    btn.onclick = () => toggleGen(g.id);
-    grid.appendChild(btn);
-  });
-}
-
-function toggleGen(id) {
-  if (enabledGens.has(id)) {
-    enabledGens.delete(id);
-    document.getElementById(`gen-btn-${id}`).classList.remove('on');
-  } else {
-    enabledGens.add(id);
-    document.getElementById(`gen-btn-${id}`).classList.add('on');
-  }
-  updateCourseButtons();
-}
-
-function toggleAllGen() {
-  if (enabledGens.size === GENS.length) {
-    enabledGens.clear();
-    GENS.forEach(g => document.getElementById(`gen-btn-${g.id}`).classList.remove('on'));
-  } else {
-    GENS.forEach(g => { enabledGens.add(g.id); document.getElementById(`gen-btn-${g.id}`).classList.add('on'); });
-  }
-  updateCourseButtons();
-}
-
-function updateCourseButtons() {
-  const count = getFilteredCount();
-  const noMsg = document.getElementById('no-pokemon-msg');
-  const disabled = count === 0;
-  noMsg.style.display = disabled ? 'block' : 'none';
-  ['btn-10','btn-30','btn-50'].forEach(id => {
-    document.getElementById(id).disabled = disabled;
-  });
-}
-
-function getFilteredCount() {
-  if (allPokemon.length === 0) {
-    // リスト未取得の場合は範囲で概算
-    let n = 0;
-    enabledGens.forEach(id => { const g = GENS.find(x => x.id === id); if (g) n += g.range[1] - g.range[0] + 1; });
-    return n;
-  }
-  return allPokemon.filter(p => isInEnabledGen(p.id)).length;
-}
-
-function isInEnabledGen(pokemonId) {
-  for (const gid of enabledGens) {
-    const g = GENS.find(x => x.id === gid);
-    if (g && pokemonId >= g.range[0] && pokemonId <= g.range[1]) return true;
-  }
-  return false;
-}
-
-// ===== 画面制御 =====
-function showScreen(id) {
-  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
-  document.getElementById(id).classList.add('active');
-}
-
-function setLoadingMsg(msg) {
-  document.getElementById('loading-msg').textContent = msg;
-}
-
-// ===== API =====
-async function fetchJ(url) {
-  const r = await fetch(url);
-  if (!r.ok) throw new Error(r.status);
-  return r.json();
-}
-
-// ===== ゲーム開始 =====
-async function startGame(total) {
-  if (enabledGens.size === 0) { updateCourseButtons(); return; }
-  isTop30Mode = false;
-  TOTAL = total;
-  score = 0; qNum = 0; lives = 3; gameActive = true;
-
-  if (allPokemon.length === 0) {
-    showScreen('s-loading');
-    setLoadingMsg('ポケモンデータをよみこみ中...');
-    try {
-      const list = await fetchJ('https://pokeapi.co/api/v2/pokemon-species?limit=10000');
-      // url から id を取得して保持
-      allPokemon = list.results.map(r => {
-        const parts = r.url.replace(/\/$/, '').split('/');
-        return { id: parseInt(parts[parts.length - 1]), name: r.name, url: r.url };
-      });
-    } catch(e) {
-      setLoadingMsg('エラー。ページを再読込してください。');
-      return;
-    }
-  }
-
-  // フィルタ済みプール構築
-  filteredPool = allPokemon.filter(p => isInEnabledGen(p.id));
-  if (filteredPool.length === 0) {
-    showScreen('s-title');
-    updateCourseButtons();
-    return;
-  }
-
-  await loadQ();
-}
-
-// ===== 問題読み込み =====
-async function loadQ() {
-  if (qNum >= TOTAL || lives <= 0) { showEnd(); return; }
-  showScreen('s-loading');
-  setLoadingMsg('よみこみ中...');
-  qNum++;
-  answered = false;
-
-  try {
-    const entry = isTop30Mode
-      ? filteredPool[qNum - 1]  // TOP30はシャッフル済み順に出題
-      : filteredPool[Math.floor(Math.random() * filteredPool.length)];
-
-    let pokeName, pokeId;
-    if (entry.prefetchedName) {
-      pokeName = entry.prefetchedName;
-      pokeId = entry.id;
-    } else {
-      const d = await fetchJ(entry.url);
-      const f = d.names.find(x => x.language.name === 'ja-Hrkt') || d.names.find(x => x.language.name === 'ja');
-      pokeName = f ? f.name : d.name;
-      pokeId = d.id;
-    }
-    cur = {
-      id: pokeId,
-      name: pokeName,
-      crySource: `https://raw.githubusercontent.com/PokeAPI/cries/main/cries/pokemon/latest/${pokeId}.ogg`
-    };
-
-    showScreen('s-game');
-    updateHeader();
-
-    const input = document.getElementById('ans-input');
-    input.value = '';
-    input.disabled = false;
-    const rm = document.getElementById('result-msg');
-    rm.textContent = '';
-    rm.className = 'result-msg';
-    document.getElementById('next-wrap').innerHTML = '';
-
-    const pb = document.getElementById('play-btn');
-    pb.textContent = '▶';
-    pb.classList.remove('playing');
-
-    input.focus();
-    setTimeout(() => playCurrentCry(), 500);
-  } catch(e) {
-    console.warn(e);
-    setLoadingMsg('エラー。やりなおし中...');
-    setTimeout(loadQ, 1500);
-  }
-}
-
-function updateHeader() {
-  document.getElementById('score-badge').textContent = `★ ${score}`;
-  document.getElementById('q-label').textContent = `${qNum} / ${TOTAL}`;
-  document.getElementById('prog-fill').style.width = `${(qNum / TOTAL) * 100}%`;
-  document.getElementById('lives-disp').querySelectorAll('.heart').forEach((h, i) => h.classList.toggle('lost', i >= lives));
-}
-
-// ===== 再生 =====
-function playCurrentCry() {
-  if (!cur || !cur.crySource) return;
-  const pb = document.getElementById('play-btn');
-  const a = new Audio(cur.crySource);
-  if (pb) { pb.textContent = '↻'; pb.classList.add('playing'); }
-  a.play().then(() => {
-    a.onended = () => { if (pb) { pb.textContent = '▶'; pb.classList.remove('playing'); } };
-  }).catch(() => { if (pb) { pb.textContent = '▶'; pb.classList.remove('playing'); } });
-}
-
-// ===== 正規化 =====
-function normalize(s) {
-  return s.replace(/[\u3041-\u3096]/g, c => String.fromCharCode(c.charCodeAt(0) + 0x60))
-          .replace(/[Ａ-Ｚａ-ｚ０-９]/g, c => String.fromCharCode(c.charCodeAt(0) - 0xFEE0))
-          .toLowerCase().replace(/[ー－―−]/g, 'ー').trim();
-}
-
-function onKeyDown(e) {
-  if (e.key === 'Enter') { e.preventDefault(); submitAnswer(); }
-}
-
-// ===== 回答 =====
-function submitAnswer() {
-  if (answered || !gameActive) return;
-  const input = document.getElementById('ans-input');
-  if (!input) return;
-  const val = input.value.trim();
-  if (!val) return;
-  answered = true;
-  input.disabled = true;
-  const ok = normalize(val) === normalize(cur.name);
-  const rm = document.getElementById('result-msg');
-  if (ok) {
-    score++;
-    rm.textContent = '✓ せいかい！';
-    rm.className = 'result-msg ok';
-    playBeep(true);
-  } else {
-    lives--;
-    rm.textContent = `✗ はずれ…「${cur.name}」でした`;
-    rm.className = 'result-msg ng';
-    playBeep(false);
-  }
-  updateHeader();
-  afterAnswer(ok);
-}
-
-function showAnswer() {
-  if (!gameActive || answered) return;
-  answered = true;
-  lives--;
-  const input = document.getElementById('ans-input');
-  if (input) input.disabled = true;
-  const rm = document.getElementById('result-msg');
-  rm.textContent = `💡 こたえ：「${cur.name}」`;
-  rm.className = 'result-msg hint-ans';
-  playBeep(false);
-  updateHeader();
-  afterAnswer(false);
-}
-
-function skipQ() {
-  if (!gameActive || answered) return;
-  answered = true;
-  lives--;
-  const input = document.getElementById('ans-input');
-  if (input) input.disabled = true;
-  const rm = document.getElementById('result-msg');
-  rm.textContent = `⏭ スキップ…「${cur.name}」でした`;
-  rm.className = 'result-msg ng';
-  playBeep(false);
-  updateHeader();
-  afterAnswer(false);
-}
-
-function afterAnswer(ok) {
-  if (lives <= 0 || qNum >= TOTAL) { setTimeout(showEnd, ok ? 1200 : 1800); return; }
-  const wrap = document.getElementById('next-wrap');
-  const nb = document.createElement('button');
-  nb.className = 'next-btn';
-  nb.textContent = '▶ つぎへ　[Enter]';
-  nb.onclick = loadQ;
-  wrap.appendChild(nb);
-  function onEnterNext(e) {
-    if (e.key === 'Enter') { document.removeEventListener('keydown', onEnterNext); loadQ(); }
-  }
-  document.addEventListener('keydown', onEnterNext);
-}
-
-// ===== 結果 =====
-function showEnd() {
-  gameActive = false;
-  const p = Math.round(score / TOTAL * 100);
-  const ranks = [
-    [.9,'ポケモンマスター！','完璧だ！すごい！'],
-    [.7,'ジムリーダー級','よくできました！'],
-    [.5,'トレーナー','なかなかです！'],
-    [.3,'けんきゅうせい','まだまだこれから！'],
-    [0, 'みならい','もっと練習しよう！']
-  ];
-  const [, rank, msg] = ranks.find(([r]) => score / TOTAL >= r);
-  document.getElementById('res-rank').textContent = rank;
-  document.getElementById('res-score').textContent = `${score} / ${TOTAL}`;
-  document.getElementById('res-pct').textContent = `せいかいりつ ${p}%`;
-  document.getElementById('res-msg').textContent = msg;
-  showScreen('s-result');
-}
-
-function retryGame() {
-  if (isTop30Mode) { startTop30(); return; }
-  score = 0; qNum = 0; lives = 3; gameActive = true;
-  filteredPool = allPokemon.filter(p => isInEnabledGen(p.id));
-  loadQ();
-}
-
-// ===== ビープ =====
-function playBeep(ok) {
-  try {
-    const ctx = new (window.AudioContext || window.webkitAudioContext)();
-    const o = ctx.createOscillator(), g = ctx.createGain();
-    o.connect(g); g.connect(ctx.destination);
-    const t = ctx.currentTime;
-    if (ok) { o.frequency.setValueAtTime(523,t); o.frequency.setValueAtTime(659,t+.1); o.frequency.setValueAtTime(784,t+.2); }
-    else { o.frequency.setValueAtTime(200,t); o.frequency.setValueAtTime(150,t+.12); }
-    g.gain.setValueAtTime(.15,t); g.gain.exponentialRampToValueAtTime(.001,t+.45);
-    o.start(t); o.stop(t+.45);
-  } catch(e) {}
-}
-
-// ===== 初期化 =====
-buildGenGrid();
-updateCourseButtons();
-</script>
+<script src="names.js?v=20261220a"></script>
+<script src="common.js?v=20261220a"></script>
+<script src="solo.js?v=20261220a"></script>
+<script src="battle.js?v=20261220a"></script>
 </body>
 </html>
